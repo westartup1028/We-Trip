@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Setup - WeTrip</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#f59e0b',
+                        coral: '#fb7185',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                    ✈️ WeTrip
+                </a>
+                <button onclick="logout()" class="text-gray-700 hover:text-primary transition">Log out</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Onboarding Form -->
+    <section class="py-12 min-h-screen">
+        <div class="max-w-3xl mx-auto px-4">
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex items-center justify-center space-x-4 text-sm">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-semibold">1</div>
+                        <span class="ml-2 text-gray-900 font-medium">Profile Setup</span>
+                    </div>
+                    <div class="w-16 h-1 bg-gray-300"></div>
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-semibold">2</div>
+                        <span class="ml-2 text-gray-500">Start Matching</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Tell us about yourself</h1>
+                <p class="text-gray-600 mb-8">Help us find your perfect travel pals</p>
+
+                <form id="profile-form" onsubmit="handleSubmit(event)">
+                    <!-- Basic Info -->
+                    <div class="space-y-6 mb-8">
+                        <h2 class="text-xl font-semibold text-gray-900">Basic Info</h2>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Name *</label>
+                            <input type="text" id="name" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Birthday *</label>
+                            <input type="date" id="birthday" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <p class="text-xs text-gray-500 mt-1">Your age range will be shown to others (e.g., 20-23)</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">About You *</label>
+                            <textarea id="intro" rows="4" required maxlength="250" placeholder="Tell us a bit about yourself and what kind of traveler you are..."
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"></textarea>
+                            <p class="text-xs text-gray-500 mt-1">10-250 characters</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Gender (Optional)</label>
+                            <select id="gender" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option value="">Prefer not to say</option>
+                                <option value="woman">Woman</option>
+                                <option value="man">Man</option>
+                                <option value="non-binary">Non-binary</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Show me (Optional)</label>
+                            <select id="show-preference" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option value="all">Everyone</option>
+                                <option value="women">Women only</option>
+                                <option value="men">Men only</option>
+                                <option value="non-binary">Non-binary only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Travel Preferences -->
+                    <div class="space-y-6 mb-8">
+                        <h2 class="text-xl font-semibold text-gray-900">Travel Style</h2>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Travel Pace *</label>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex-1 min-w-[120px]">
+                                    <input type="radio" name="pace" value="chill" required class="peer hidden">
+                                    <div class="border-2 border-gray-300 rounded-lg p-4 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                        <div class="text-2xl mb-1">🧘</div>
+                                        <div class="font-medium">Chill</div>
+                                        <div class="text-xs text-gray-500">Relaxed & slow</div>
+                                    </div>
+                                </label>
+                                <label class="flex-1 min-w-[120px]">
+                                    <input type="radio" name="pace" value="balanced" required class="peer hidden">
+                                    <div class="border-2 border-gray-300 rounded-lg p-4 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                        <div class="text-2xl mb-1">🚶</div>
+                                        <div class="font-medium">Balanced</div>
+                                        <div class="text-xs text-gray-500">Mix of both</div>
+                                    </div>
+                                </label>
+                                <label class="flex-1 min-w-[120px]">
+                                    <input type="radio" name="pace" value="intense" required class="peer hidden">
+                                    <div class="border-2 border-gray-300 rounded-lg p-4 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                        <div class="text-2xl mb-1">⚡</div>
+                                        <div class="font-medium">Intense</div>
+                                        <div class="text-xs text-gray-500">Fast & packed</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Interests * (Select all that apply)</label>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="food" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        🍜 Food
+                                    </span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="museums" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        🏛️ Museums
+                                    </span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="hiking" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        🥾 Hiking
+                                    </span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="nightlife" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        🎉 Nightlife
+                                    </span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="photography" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        📸 Photography
+                                    </span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="shopping" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        🛍️ Shopping
+                                    </span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="history" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        📚 History
+                                    </span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" name="interests" value="nature" class="peer hidden">
+                                    <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                        🌿 Nature
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Budget Style *</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <label>
+                                    <input type="radio" name="budget" value="budget" required class="peer hidden">
+                                    <div class="border-2 border-gray-300 rounded-lg p-4 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                        <div class="font-medium">Budget</div>
+                                        <div class="text-xs text-gray-500 mt-1">£10-30/day</div>
+                                    </div>
+                                </label>
+                                <label>
+                                    <input type="radio" name="budget" value="mid" required class="peer hidden">
+                                    <div class="border-2 border-gray-300 rounded-lg p-4 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                        <div class="font-medium">Mid</div>
+                                        <div class="text-xs text-gray-500 mt-1">£30-70/day</div>
+                                    </div>
+                                </label>
+                                <label>
+                                    <input type="radio" name="budget" value="comfort" required class="peer hidden">
+                                    <div class="border-2 border-gray-300 rounded-lg p-4 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                        <div class="font-medium">Comfort</div>
+                                        <div class="text-xs text-gray-500 mt-1">£70+/day</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">MBTI (Optional)</label>
+                            <select id="mbti" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option value="">Not sure / Prefer not to say</option>
+                                <option value="INTJ">INTJ</option>
+                                <option value="INTP">INTP</option>
+                                <option value="ENTJ">ENTJ</option>
+                                <option value="ENTP">ENTP</option>
+                                <option value="INFJ">INFJ</option>
+                                <option value="INFP">INFP</option>
+                                <option value="ENFJ">ENFJ</option>
+                                <option value="ENFP">ENFP</option>
+                                <option value="ISTJ">ISTJ</option>
+                                <option value="ISFJ">ISFJ</option>
+                                <option value="ESTJ">ESTJ</option>
+                                <option value="ESFJ">ESFJ</option>
+                                <option value="ISTP">ISTP</option>
+                                <option value="ISFP">ISFP</option>
+                                <option value="ESTP">ESTP</option>
+                                <option value="ESFP">ESFP</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Optional; for fun 😊</p>
+                        </div>
+                    </div>
+
+                    <!-- Verification -->
+                    <div class="space-y-6 mb-8 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-6">
+                        <h2 class="text-xl font-semibold text-gray-900">Verification</h2>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Student Email Verification *</label>
+                            <div class="flex gap-2">
+                                <input type="email" id="verify-email" placeholder="name@university.ac.uk" readonly
+                                    class="flex-1 px-4 py-3 border border-gray-300 rounded-lg bg-gray-50">
+                                <button type="button" onclick="verifyEmail()" id="verify-email-btn"
+                                    class="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-indigo-600 transition">
+                                    Send Code
+                                </button>
+                            </div>
+                            <div id="email-verified" class="mt-2 hidden">
+                                <span class="inline-flex items-center text-sm text-green-600">
+                                    <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                    ✅ Student Verified
+                                </span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Verification (Optional but recommended)</label>
+                            <div class="flex gap-2">
+                                <input type="tel" id="phone" placeholder="+44 7700 900000"
+                                    class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <button type="button" onclick="verifyPhone()" id="verify-phone-btn"
+                                    class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition">
+                                    Send OTP
+                                </button>
+                            </div>
+                            <div id="phone-verified" class="mt-2 hidden">
+                                <span class="inline-flex items-center text-sm text-green-600">
+                                    <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                    ✅ Phone Verified
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-accent text-white py-4 rounded-lg font-semibold text-lg hover:bg-amber-500 transition transform hover:scale-105 shadow-lg">
+                        Save & Continue to Matching 🚀
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Pre-fill email
+        window.onload = function() {
+            const email = localStorage.getItem('userEmail');
+            if (email) {
+                document.getElementById('verify-email').value = email;
+            } else {
+                window.location.href = 'index.html';
+            }
+        };
+
+        function verifyEmail() {
+            const email = document.getElementById('verify-email').value;
+            if (email.endsWith('.ac.uk') || email.endsWith('.edu')) {
+                document.getElementById('email-verified').classList.remove('hidden');
+                document.getElementById('verify-email-btn').textContent = 'Verified ✓';
+                document.getElementById('verify-email-btn').disabled = true;
+                document.getElementById('verify-email-btn').classList.add('bg-green-600', 'cursor-not-allowed');
+                localStorage.setItem('studentVerified', 'true');
+            } else {
+                alert('Please use a valid student email (.ac.uk or .edu)');
+            }
+        }
+
+        function verifyPhone() {
+            const phone = document.getElementById('phone').value;
+            if (phone.length > 5) {
+                document.getElementById('phone-verified').classList.remove('hidden');
+                document.getElementById('verify-phone-btn').textContent = 'Verified ✓';
+                document.getElementById('verify-phone-btn').disabled = true;
+                document.getElementById('verify-phone-btn').classList.add('bg-green-600', 'cursor-not-allowed');
+                localStorage.setItem('phoneVerified', 'true');
+            } else {
+                alert('Please enter a valid phone number');
+            }
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+
+            // Check if email is verified
+            if (!localStorage.getItem('studentVerified')) {
+                alert('Please verify your student email first');
+                return;
+            }
+
+            // Get selected interests
+            const interests = Array.from(document.querySelectorAll('input[name="interests"]:checked'))
+                .map(cb => cb.value);
+
+            if (interests.length === 0) {
+                alert('Please select at least one interest');
+                return;
+            }
+
+            // Get selected pace
+            const pace = document.querySelector('input[name="pace"]:checked').value;
+            const budget = document.querySelector('input[name="budget"]:checked').value;
+
+            // Calculate age from birthday
+            const birthday = new Date(document.getElementById('birthday').value);
+            const today = new Date();
+            const age = today.getFullYear() - birthday.getFullYear();
+
+            // Build profile object
+            const profile = {
+                name: document.getElementById('name').value,
+                birthday: document.getElementById('birthday').value,
+                age: age,
+                intro: document.getElementById('intro').value,
+                gender: document.getElementById('gender').value,
+                showPreference: document.getElementById('show-preference').value,
+                pace: pace,
+                interests: interests,
+                budget: budget,
+                mbti: document.getElementById('mbti').value,
+                studentVerified: true,
+                phoneVerified: localStorage.getItem('phoneVerified') === 'true'
+            };
+
+            // Save to localStorage
+            localStorage.setItem('userProfile', JSON.stringify(profile));
+
+            // Redirect to matching
+            window.location.href = 'matching.html';
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matched - WeTrip</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#f59e0b',
+                        coral: '#fb7185',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="matching.html" class="text-primary hover:text-indigo-600 transition">← Back to Matches</a>
+                <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                    ✈️ WeTrip
+                </a>
+                <button onclick="logout()" class="text-gray-700 hover:text-primary transition">Log out</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Match Header -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div id="match-avatar" class="w-20 h-20 bg-gradient-to-br from-indigo-400 to-purple-400 rounded-full flex items-center justify-center text-white text-3xl font-bold">
+                    </div>
+                    <div>
+                        <h1 id="match-name" class="text-3xl font-bold text-gray-900"></h1>
+                        <p id="match-trip" class="text-gray-600"></p>
+                        <div id="match-badges" class="flex gap-2 mt-2"></div>
+                    </div>
+                </div>
+                <div>
+                    <button id="complete-trip-btn" onclick="showRatingModal()" class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                        Mark Trip Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-xl shadow-lg mb-6">
+            <div class="flex border-b border-gray-200">
+                <button onclick="switchTab('chat')" id="chat-tab" class="flex-1 py-4 text-center font-semibold transition border-b-2 border-primary text-primary">
+                    💬 Chat
+                </button>
+                <button onclick="switchTab('split')" id="split-tab" class="flex-1 py-4 text-center font-semibold transition border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                    💰 Smart Split
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div id="chat-section" class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex flex-col h-[600px]">
+                <!-- Messages Area -->
+                <div id="messages-area" class="flex-1 overflow-y-auto mb-4 space-y-4 p-4 bg-gray-50 rounded-lg">
+                    <!-- Messages will be inserted here -->
+                </div>
+
+                <!-- Message Input -->
+                <div class="flex gap-3">
+                    <input type="text" id="message-input" placeholder="Type a message..." 
+                        class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button onclick="sendMessage()" class="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-600 transition">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Split Section -->
+        <div id="split-section" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Add Expense -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Add Expense</h2>
+                    <form id="expense-form" onsubmit="addExpense(event)">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Amount (£)</label>
+                                <input type="number" id="expense-amount" step="0.01" min="0" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="expense-category" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="transport">🚗 Transport</option>
+                                    <option value="food">🍜 Food</option>
+                                    <option value="tickets">🎫 Tickets</option>
+                                    <option value="hotel">🏨 Hotel</option>
+                                    <option value="other">💸 Other</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                <input type="text" id="expense-description" placeholder="e.g., Taxi to airport" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Paid By</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label>
+                                        <input type="radio" name="paid-by" value="you" required class="peer hidden">
+                                        <div class="border-2 border-gray-300 rounded-lg p-3 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                            You
+                                        </div>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="paid-by" value="pal" required class="peer hidden">
+                                        <div class="border-2 border-gray-300 rounded-lg p-3 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                            <span id="pal-name-paid">Pal</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Split Method</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label>
+                                        <input type="radio" name="split" value="50" checked class="peer hidden">
+                                        <div class="border-2 border-gray-300 rounded-lg p-3 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                            50/50
+                                        </div>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="split" value="custom" class="peer hidden">
+                                        <div class="border-2 border-gray-300 rounded-lg p-3 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 transition text-center">
+                                            Custom
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="custom-split" class="hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Your Share (%)</label>
+                                <input type="number" id="custom-percent" min="0" max="100" value="50"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <button type="submit" class="w-full bg-accent text-white py-3 rounded-lg font-semibold hover:bg-amber-500 transition">
+                                Add Expense
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Summary & Expenses List -->
+                <div class="space-y-6">
+                    <!-- Balance Card -->
+                    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+                        <h3 class="text-lg font-semibold mb-4">Trip Balance</h3>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <div class="text-sm opacity-90">Total Spent</div>
+                                <div class="text-2xl font-bold">£<span id="total-spent">0.00</span></div>
+                            </div>
+                            <div>
+                                <div class="text-sm opacity-90">Your Share</div>
+                                <div class="text-2xl font-bold">£<span id="your-share">0.00</span></div>
+                            </div>
+                        </div>
+                        <div class="border-t border-white border-opacity-30 pt-4">
+                            <div id="balance-status" class="text-center">
+                                <div class="text-3xl font-bold mb-2">£<span id="net-balance">0.00</span></div>
+                                <div id="balance-text" class="text-sm">All settled up! 🎉</div>
+                            </div>
+                        </div>
+                        <button onclick="settleUp()" class="w-full mt-4 bg-white text-primary py-2 rounded-lg font-semibold hover:bg-gray-100 transition">
+                            Settle Up
+                        </button>
+                    </div>
+
+                    <!-- Expenses List -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Expenses</h3>
+                        <div id="expenses-list" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">No expenses yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Modal -->
+    <div id="rating-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Rate Your Travel Pal</h2>
+            
+            <form id="rating-form" onsubmit="submitRating(event)">
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Overall Rating</label>
+                        <div class="flex justify-center space-x-2">
+                            <button type="button" onclick="setRating(1)" class="rating-star text-4xl text-gray-300 hover:text-yellow-400 transition">★</button>
+                            <button type="button" onclick="setRating(2)" class="rating-star text-4xl text-gray-300 hover:text-yellow-400 transition">★</button>
+                            <button type="button" onclick="setRating(3)" class="rating-star text-4xl text-gray-300 hover:text-yellow-400 transition">★</button>
+                            <button type="button" onclick="setRating(4)" class="rating-star text-4xl text-gray-300 hover:text-yellow-400 transition">★</button>
+                            <button type="button" onclick="setRating(5)" class="rating-star text-4xl text-gray-300 hover:text-yellow-400 transition">★</button>
+                        </div>
+                        <input type="hidden" id="rating-value" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Tags (Select all that apply)</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" name="tags" value="reliable" class="peer hidden">
+                                <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                    ✓ Reliable
+                                </span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" name="tags" value="punctual" class="peer hidden">
+                                <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                    ⏰ Punctual
+                                </span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" name="tags" value="friendly" class="peer hidden">
+                                <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                    😊 Friendly
+                                </span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" name="tags" value="respectful" class="peer hidden">
+                                <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                    🙏 Respectful
+                                </span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" name="tags" value="flexible" class="peer hidden">
+                                <span class="px-4 py-2 rounded-full border-2 border-gray-300 cursor-pointer peer-checked:border-primary peer-checked:bg-indigo-50 peer-checked:text-primary transition">
+                                    🤸 Flexible
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Comment (Optional)</label>
+                        <textarea id="rating-comment" rows="3" maxlength="250" placeholder="Share your experience..."
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"></textarea>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button type="button" onclick="closeRatingModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-300 transition">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 bg-primary text-white py-3 rounded-lg font-semibold hover:bg-indigo-600 transition">
+                            Submit Rating
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+// Get matched user data
+const urlParams = new URLSearchParams(window.location.search);
+const matchedUserId = urlParams.get('id');
+
+let matchedUser = null;
+let messages = [];
+let expenses = [];
+
+// Load demo users for reference
+const demoUsers = [
+    {
+        id: 'user1', name: 'Emma Chen', gender: 'woman', age: 21,
+        pace: 'balanced', interests: ['food', 'museums', 'photography', 'shopping'],
+        budget: 'mid', studentVerified: true, phoneVerified: true,
+        intro: 'Love exploring new cities and trying local food!'
+    },
+    {
+        id: 'user2', name: 'Alex Morgan', gender: 'man', age: 22,
+        pace: 'chill', interests: ['food', 'nightlife', 'history', 'photography'],
+        budget: 'budget', studentVerified: true, phoneVerified: false
+    },
+    {
+        id: 'user3', name: 'Sarah Williams', gender: 'woman', age: 20,
+        pace: 'intense', interests: ['museums', 'history', 'hiking', 'photography'],
+        budget: 'mid', studentVerified: true, phoneVerified: true
+    },
+    {
+        id: 'user4', name: 'James Liu', gender: 'man', age: 23,
+        pace: 'balanced', interests: ['food', 'nightlife', 'shopping', 'nature'],
+        budget: 'comfort', studentVerified: true, phoneVerified: true
+    },
+    {
+        id: 'user5', name: 'Maya Patel', gender: 'woman', age: 21,
+        pace: 'balanced', interests: ['museums', 'food', 'shopping', 'history'],
+        budget: 'mid', studentVerified: true, phoneVerified: true
+    },
+    {
+        id: 'user6', name: 'Tom Anderson', gender: 'man', age: 22,
+        pace: 'chill', interests: ['nature', 'hiking', 'photography', 'history'],
+        budget: 'budget', studentVerified: false, phoneVerified: false
+    },
+    {
+        id: 'user7', name: 'Olivia Brown', gender: 'woman', age: 20,
+        pace: 'intense', interests: ['shopping', 'nightlife', 'food', 'photography'],
+        budget: 'comfort', studentVerified: true, phoneVerified: true
+    },
+    {
+        id: 'user8', name: 'Ryan Kim', gender: 'man', age: 21,
+        pace: 'balanced', interests: ['food', 'museums', 'history', 'nature'],
+        budget: 'mid', studentVerified: true, phoneVerified: false
+    }
+];
+
+// Initialize
+window.onload = function() {
+    if (!matchedUserId) {
+        window.location.href = 'matching.html';
+        return;
+    }
+
+    matchedUser = demoUsers.find(u => u.id === matchedUserId);
+    if (!matchedUser) {
+        window.location.href = 'matching.html';
+        return;
+    }
+
+    const currentTrip = JSON.parse(localStorage.getItem('currentTrip'));
+    if (!currentTrip) {
+        window.location.href = 'matching.html';
+        return;
+    }
+
+    // Set up header
+    document.getElementById('match-avatar').textContent = matchedUser.name.charAt(0);
+    document.getElementById('match-name').textContent = matchedUser.name;
+    document.getElementById('match-trip').textContent = `Trip to ${capitalizeFirst(currentTrip.destination)} • ${formatDate(currentTrip.startDate)} - ${formatDate(currentTrip.endDate)}`;
+    
+    const badgesHtml = `
+        ${matchedUser.studentVerified ? '<span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">✅ Student Verified</span>' : ''}
+        ${matchedUser.phoneVerified ? '<span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">📱 Phone Verified</span>' : ''}
+    `;
+    document.getElementById('match-badges').innerHTML = badgesHtml;
+    document.getElementById('pal-name-paid').textContent = matchedUser.name;
+
+    // Load saved data
+    loadChatData();
+    loadExpenseData();
+    
+    // Add initial demo messages
+    if (messages.length === 0) {
+        addDemoMessages();
+    }
+
+    // Set up split method toggle
+    document.querySelectorAll('input[name="split"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                document.getElementById('custom-split').classList.remove('hidden');
+            } else {
+                document.getElementById('custom-split').classList.add('hidden');
+            }
+        });
+    });
+
+    displayMessages();
+    displayExpenses();
+    updateBalance();
+};
+
+function capitalizeFirst(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+function switchTab(tab) {
+    const chatTab = document.getElementById('chat-tab');
+    const splitTab = document.getElementById('split-tab');
+    const chatSection = document.getElementById('chat-section');
+    const splitSection = document.getElementById('split-section');
+
+    if (tab === 'chat') {
+        chatTab.classList.add('border-primary', 'text-primary');
+        chatTab.classList.remove('border-transparent', 'text-gray-500');
+        splitTab.classList.remove('border-primary', 'text-primary');
+        splitTab.classList.add('border-transparent', 'text-gray-500');
+        chatSection.classList.remove('hidden');
+        splitSection.classList.add('hidden');
+    } else {
+        splitTab.classList.add('border-primary', 'text-primary');
+        splitTab.classList.remove('border-transparent', 'text-gray-500');
+        chatTab.classList.remove('border-primary', 'text-primary');
+        chatTab.classList.add('border-transparent', 'text-gray-500');
+        splitSection.classList.remove('hidden');
+        chatSection.classList.add('hidden');
+    }
+}
+
+// Chat Functions
+function loadChatData() {
+    const saved = localStorage.getItem(`chat_${matchedUserId}`);
+    if (saved) {
+        messages = JSON.parse(saved);
+    }
+}
+
+function saveChatData() {
+    localStorage.setItem(`chat_${matchedUserId}`, JSON.stringify(messages));
+}
+
+function addDemoMessages() {
+    const profile = JSON.parse(localStorage.getItem('userProfile'));
+    messages = [
+        {
+            sender: 'pal',
+            text: `Hey ${profile.name}! Excited about our trip! 🎉`,
+            timestamp: new Date(Date.now() - 3600000).toISOString()
+        },
+        {
+            sender: 'you',
+            text: 'Me too! Have you thought about what you want to do?',
+            timestamp: new Date(Date.now() - 3500000).toISOString()
+        },
+        {
+            sender: 'pal',
+            text: `I'd love to check out some museums and try the local food! What about you?`,
+            timestamp: new Date(Date.now() - 3400000).toISOString()
+        }
+    ];
+    saveChatData();
+}
+
+function displayMessages() {
+    const container = document.getElementById('messages-area');
+    
+    container.innerHTML = messages.map(msg => {
+        const isYou = msg.sender === 'you';
+        return `
+            <div class="flex ${isYou ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[70%] ${isYou ? 'bg-primary text-white' : 'bg-white text-gray-900'} rounded-2xl px-4 py-3 shadow">
+                    <p class="text-sm">${msg.text}</p>
+                    <p class="text-xs ${isYou ? 'text-indigo-200' : 'text-gray-500'} mt-1">
+                        ${formatTime(msg.timestamp)}
+                    </p>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Scroll to bottom
+    container.scrollTop = container.scrollHeight;
+}
+
+function formatTime(timestamp) {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+function sendMessage() {
+    const input = document.getElementById('message-input');
+    const text = input.value.trim();
+    
+    if (!text) return;
+
+    messages.push({
+        sender: 'you',
+        text: text,
+        timestamp: new Date().toISOString()
+    });
+
+    input.value = '';
+    saveChatData();
+    displayMessages();
+
+    // Simulate response after 1-2 seconds
+    setTimeout(() => {
+        const responses = [
+            'Sounds great! 😊',
+            'Love that idea!',
+            'Let me check and get back to you',
+            'Perfect! See you then!',
+            'Thanks for organizing this!',
+            'That works for me!'
+        ];
+        
+        messages.push({
+            sender: 'pal',
+            text: responses[Math.floor(Math.random() * responses.length)],
+            timestamp: new Date().toISOString()
+        });
+        
+        saveChatData();
+        displayMessages();
+    }, 1000 + Math.random() * 1000);
+}
+
+// Expense Split Functions
+function loadExpenseData() {
+    const saved = localStorage.getItem(`expenses_${matchedUserId}`);
+    if (saved) {
+        expenses = JSON.parse(saved);
+    }
+}
+
+function saveExpenseData() {
+    localStorage.setItem(`expenses_${matchedUserId}`, JSON.stringify(expenses));
+}
+
+function addExpense(event) {
+    event.preventDefault();
+
+    const amount = parseFloat(document.getElementById('expense-amount').value);
+    const category = document.getElementById('expense-category').value;
+    const description = document.getElementById('expense-description').value;
+    const paidBy = document.querySelector('input[name="paid-by"]:checked').value;
+    const splitMethod = document.querySelector('input[name="split"]:checked').value;
+    
+    let yourShare;
+    if (splitMethod === '50') {
+        yourShare = amount / 2;
+    } else {
+        const percent = parseInt(document.getElementById('custom-percent').value);
+        yourShare = amount * (percent / 100);
+    }
+
+    const expense = {
+        id: Date.now(),
+        amount,
+        category,
+        description,
+        paidBy,
+        yourShare,
+        palShare: amount - yourShare,
+        timestamp: new Date().toISOString()
+    };
+
+    expenses.push(expense);
+    saveExpenseData();
+    
+    // Reset form
+    document.getElementById('expense-form').reset();
+    document.getElementById('custom-split').classList.add('hidden');
+    
+    displayExpenses();
+    updateBalance();
+}
+
+function displayExpenses() {
+    const container = document.getElementById('expenses-list');
+    
+    if (expenses.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-center py-8">No expenses yet</p>';
+        return;
+    }
+
+    const categoryIcons = {
+        'transport': '🚗',
+        'food': '🍜',
+        'tickets': '🎫',
+        'hotel': '🏨',
+        'other': '💸'
+    };
+
+    container.innerHTML = expenses.map(exp => `
+        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+            <div class="flex items-center space-x-3">
+                <div class="text-2xl">${categoryIcons[exp.category]}</div>
+                <div>
+                    <div class="font-medium text-gray-900">${exp.description}</div>
+                    <div class="text-xs text-gray-500">
+                        Paid by ${exp.paidBy === 'you' ? 'You' : matchedUser.name} • ${formatDate(exp.timestamp)}
+                    </div>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="font-bold text-gray-900">£${exp.amount.toFixed(2)}</div>
+                <div class="text-xs text-gray-600">Your share: £${exp.yourShare.toFixed(2)}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function updateBalance() {
+    const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+    const yourTotalShare = expenses.reduce((sum, exp) => sum + exp.yourShare, 0);
+    const youPaid = expenses.filter(exp => exp.paidBy === 'you').reduce((sum, exp) => sum + exp.amount, 0);
+    
+    const netBalance = youPaid - yourTotalShare;
+
+    document.getElementById('total-spent').textContent = totalSpent.toFixed(2);
+    document.getElementById('your-share').textContent = yourTotalShare.toFixed(2);
+    document.getElementById('net-balance').textContent = Math.abs(netBalance).toFixed(2);
+
+    const balanceText = document.getElementById('balance-text');
+    if (Math.abs(netBalance) < 0.01) {
+        balanceText.textContent = 'All settled up! 🎉';
+        balanceText.className = 'text-sm';
+    } else if (netBalance > 0) {
+        balanceText.textContent = `${matchedUser.name} owes you`;
+        balanceText.className = 'text-sm text-green-300';
+    } else {
+        balanceText.textContent = `You owe ${matchedUser.name}`;
+        balanceText.className = 'text-sm text-yellow-300';
+    }
+}
+
+function settleUp() {
+    const youPaid = expenses.filter(exp => exp.paidBy === 'you').reduce((sum, exp) => sum + exp.amount, 0);
+    const yourTotalShare = expenses.reduce((sum, exp) => sum + exp.yourShare, 0);
+    const netBalance = youPaid - yourTotalShare;
+
+    if (Math.abs(netBalance) < 0.01) {
+        alert('All settled up! Nothing to pay.');
+        return;
+    }
+
+    let message;
+    if (netBalance > 0) {
+        message = `${matchedUser.name} owes you £${Math.abs(netBalance).toFixed(2)}\n\nPayment details copied to clipboard! (Demo only)`;
+    } else {
+        message = `You owe ${matchedUser.name} £${Math.abs(netBalance).toFixed(2)}\n\nPayment details copied to clipboard! (Demo only)`;
+    }
+
+    alert(message);
+}
+
+// Rating Functions
+let selectedRating = 0;
+
+function showRatingModal() {
+    document.getElementById('rating-modal').classList.remove('hidden');
+}
+
+function closeRatingModal() {
+    document.getElementById('rating-modal').classList.add('hidden');
+    selectedRating = 0;
+    updateRatingStars();
+}
+
+function setRating(rating) {
+    selectedRating = rating;
+    document.getElementById('rating-value').value = rating;
+    updateRatingStars();
+}
+
+function updateRatingStars() {
+    const stars = document.querySelectorAll('.rating-star');
+    stars.forEach((star, index) => {
+        if (index < selectedRating) {
+            star.classList.remove('text-gray-300');
+            star.classList.add('text-yellow-400');
+        } else {
+            star.classList.add('text-gray-300');
+            star.classList.remove('text-yellow-400');
+        }
+    });
+}
+
+function submitRating(event) {
+    event.preventDefault();
+
+    if (selectedRating === 0) {
+        alert('Please select a rating');
+        return;
+    }
+
+    const tags = Array.from(document.querySelectorAll('input[name="tags"]:checked'))
+        .map(cb => cb.value);
+    const comment = document.getElementById('rating-comment').value;
+
+    const rating = {
+        userId: matchedUserId,
+        userName: matchedUser.name,
+        rating: selectedRating,
+        tags: tags,
+        comment: comment,
+        timestamp: new Date().toISOString()
+    };
+
+    // Save rating
+    let ratings = JSON.parse(localStorage.getItem('ratings')) || [];
+    ratings.push(rating);
+    localStorage.setItem('ratings', JSON.stringify(ratings));
+
+    closeRatingModal();
+    
+    alert(`Thanks for rating ${matchedUser.name}! Your feedback helps build a safer community. 🎉`);
+    
+    // Update button
+    document.getElementById('complete-trip-btn').textContent = 'Trip Rated ✓';
+    document.getElementById('complete-trip-btn').disabled = true;
+    document.getElementById('complete-trip-btn').classList.add('bg-gray-400', 'cursor-not-allowed');
+}
+
+function logout() {
+    localStorage.clear();
+    window.location.href = 'index.html';
+}
+    </script>
+</body>
+</html>
